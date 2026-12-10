@@ -258,7 +258,7 @@ async function onSave() {
 }
 
 jQuery(() => {
-    $('#extensions_settings').append(TEMPLATE);
+    jQuery('#extensions_settings').append(TEMPLATE);
     $('#ne_file').addEventListener('change', async (ev) => {
         const files = Array.from(ev.target.files || []);
         const texts = [];
