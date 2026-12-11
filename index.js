@@ -279,3 +279,39 @@ jQuery(() => {
         setStatus('已复制到剪贴板');
     });
 });
+
+// --- hotfix3: 文件上传按钮 ---
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        try {
+            let inp = document.querySelector('#ne_file');
+            const anchor = document.querySelector('#ne_text');
+            if (!inp) {
+                inp = document.createElement('input');
+                inp.type = 'file'; inp.accept = '.txt,.md'; inp.multiple = true;
+                inp.id = 'ne_file'; inp.style.display = 'none';
+                if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(inp, anchor);
+                else document.body.appendChild(inp);
+                inp.addEventListener('change', async (ev) => {
+                    const files = Array.from(ev.target.files || []);
+                    const texts = [];
+                    for (const f of files) texts.push(await f.text());
+                    state.novel = texts.join('\n\n');
+                    $('#ne_text').value = state.novel.slice(0, 3000) + (state.novel.length > 3000 ? `\n…(共${state.novel.length}字)` : '');
+                    setStatus(`已导入 ${files.length} 个文件, 共${state.novel.length}字`);
+                });
+            }
+            inp.style.display = 'none';
+            if (!document.querySelector('#ne_file_btn')) {
+                const btn = document.createElement('button');
+                btn.id = 'ne_file_btn'; btn.className = 'menu_button';
+                btn.textContent = '📂 选择小说文件';
+                btn.style.width = '100%'; btn.style.marginTop = '4px';
+                const label = Array.from(document.querySelectorAll('label')).find(l => l.textContent.includes('小说文件'));
+                if (label && label.parentNode) label.parentNode.insertBefore(btn, label.nextSibling);
+                else if (anchor) anchor.parentNode.insertBefore(btn, anchor);
+                btn.addEventListener('click', () => inp.click());
+            }
+        } catch (e) { console.error('[NE] hotfix3', e); }
+    }, 300);
+});
